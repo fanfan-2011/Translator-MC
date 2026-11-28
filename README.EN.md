@@ -71,7 +71,8 @@ npm run build:win  # Build + package Windows installer (output to release/)
 - **Source language adaptation**: Automatically recognizes non-English source languages such as Japanese, Korean, German, French, and Russian.
 - **Target language selection**: Supports 12 target languages, including Simplified Chinese, Traditional Chinese, Japanese, Korean, English, French, German, Russian, Spanish, Portuguese, Italian, and more.
 - **AI batch translation**: Multiple entries per batch, supports OpenAI-compatible APIs.
-- **Multiple Providers**: Built-in provider presets for OpenAl, DeepSeek, Zhipu GLM, Moonshot (Kimi), local Ollama, and LM Studio.
+- **Multiple provider management**: Save several providers at once (SiliconFlow, ChatGPT, Gemini, OpenRouter, DeepSeek, Zhipu GLM, Moonshot (Kimi), Ollama, LM Studio, custom). Add, edit, and delete them in Settings; the provider ID and display name are editable and must be unique. Switch with one click from the workspace toolbar — endpoint, API key, and model follow the active provider.
+- **Selection-aware actions**: AI translate, Retranslate, AI review, and Clear translations only process the selected entries and show a clear hint when nothing is selected instead of silently processing everything.
 - **Dedicated Prompts**: Three independent system prompt sets for Mod / Shader / Resource Pack.
 - **Contextual translation**: Injects package name, category, terminology list, and translation memory.
 - **Translation memory**: Automatically reuses identical source text.

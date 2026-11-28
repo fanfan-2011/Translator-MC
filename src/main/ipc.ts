@@ -10,7 +10,14 @@ import { exportPreCheck, exportProject } from './export/exporter'
 import { llmListModels } from './llm/provider'
 import { encryptSecret, decryptSecret } from './security'
 import { logger } from './logger'
-import { DEFAULT_LLM_CONFIG, type AppSettings, type ExportOptions, type LLMConfig } from '@shared/types'
+import {
+  DEFAULT_LLM_CONFIG,
+  PROVIDER_PRESETS,
+  type AppSettings,
+  type ExportOptions,
+  type LLMConfig,
+  type LLMProviderConfig
+} from '@shared/types'
 import { checkForUpdate } from './update/check'
 import { fetchRelease, probeSize } from './update/sources'
 import { exportConfigTo, importConfigFrom } from './update/config-file'
@@ -19,20 +26,119 @@ import { backupRoot, currentVersionForUpdate, getDownloader, getLiveState, getUp
 import type { DownloadProgress } from './update/downloader'
 import type { InstallerKind, ReleaseInfo, UpdateSource } from './update/types'
 
+/**
+ * 把库存里的单个提供商配置规整为可用对象（apiKey 解密）。
+ * 历史数据缺 id / name 时补一个稳定的默认值，保证列表不会出现空行。
+ */
+function normalizeProviderEntry(raw: unknown, index: number, taken: Set<string>): LLMProviderConfig {
+  const rec = (raw ?? {}) as Record<string, unknown>
+  const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
+  const preset = text(rec.preset) || text(rec.provider) || 'custom'
+  const baseId = text(rec.id) || (preset === 'custom' ? `provider-${index + 1}` : preset)
+  let id = baseId
+  let n = 2
+  while (taken.has(id.toLowerCase())) {
+    id = `${baseId}-${n++}`
+  }
+  taken.add(id.toLowerCase())
+  return {
+    id,
+    name: text(rec.name) || id,
+    preset,
+    endpoint: text(rec.endpoint),
+    apiKey: decryptSecret(typeof rec.apiKey === 'string' ? rec.apiKey : ''),
+    model: text(rec.model)
+  }
+}
+
+/**
+ * 扁平字段（endpoint / apiKey / model）始终跟随当前生效的提供商，
+ * 这样翻译、审校、工具条等既有调用方拿到的就是「当前」配置，无需改动。
+ */
+function withActiveProvider(config: LLMConfig): LLMConfig {
+  const providers = Array.isArray(config.providers) ? config.providers : []
+  const active = providers.find((p) => p.id === config.activeProviderId) ?? providers[0]
+  return {
+    ...config,
+    providers,
+    activeProviderId: active?.id ?? '',
+    provider: 'openai-compatible',
+    endpoint: active?.endpoint ?? '',
+    apiKey: active?.apiKey ?? '',
+    model: active?.model ?? ''
+  }
+}
+
 function loadLlmConfig(): LLMConfig {
   const raw = db.getSetting('llm_config')
   if (!raw) return { ...DEFAULT_LLM_CONFIG }
   try {
-    const parsed = JSON.parse(raw) as LLMConfig
-    parsed.apiKey = decryptSecret(parsed.apiKey || '')
-    return { ...DEFAULT_LLM_CONFIG, ...parsed }
+    const parsed = JSON.parse(raw) as Partial<LLMConfig>
+    const taken = new Set<string>()
+    let providers: LLMProviderConfig[] = Array.isArray(parsed.providers)
+      ? parsed.providers.map((p, i) => normalizeProviderEntry(p, i, taken))
+      : []
+    // 旧版是单提供商扁平配置（endpoint/apiKey/model 直接存在顶层）：迁移成一条 provider
+    if (providers.length === 0 && (parsed.endpoint || parsed.apiKey || parsed.model)) {
+      const legacyPreset = typeof parsed.provider === 'string' ? parsed.provider : 'custom'
+      const legacyName =
+        legacyPreset === 'custom'
+          ? '默认提供商'
+          : PROVIDER_PRESETS.find((p) => p.id === legacyPreset)?.name ?? '默认提供商'
+      providers = [
+        normalizeProviderEntry(
+          {
+            id: 'default',
+            name: legacyName,
+            preset: legacyPreset,
+            endpoint: parsed.endpoint,
+            apiKey: parsed.apiKey,
+            model: parsed.model
+          },
+          0,
+          taken
+        )
+      ]
+    }
+    return withActiveProvider({
+      ...DEFAULT_LLM_CONFIG,
+      ...parsed,
+      providers,
+      activeProviderId: parsed.activeProviderId ?? providers[0]?.id ?? ''
+    } as LLMConfig)
   } catch {
     return { ...DEFAULT_LLM_CONFIG }
   }
 }
 
 function saveLlmConfig(config: LLMConfig): void {
-  const toStore = { ...config, apiKey: encryptSecret(config.apiKey || '') }
+  const seen = new Set<string>()
+  const providers: LLMProviderConfig[] = (Array.isArray(config.providers) ? config.providers : []).map((p) => {
+    const id = typeof p?.id === 'string' ? p.id.trim() : ''
+    if (!id) throw new Error('供应商 ID 不能为空')
+    const key = id.toLowerCase()
+    if (seen.has(key)) throw new Error(`供应商 ID「${id}」重复，请确保供应商 ID 唯一`)
+    seen.add(key)
+    return {
+      id,
+      name: typeof p?.name === 'string' && p.name.trim() ? p.name.trim() : id,
+      preset: typeof p?.preset === 'string' && p.preset.trim() ? p.preset.trim() : 'custom',
+      endpoint: typeof p?.endpoint === 'string' ? p.endpoint.trim() : '',
+      apiKey: typeof p?.apiKey === 'string' ? p.apiKey : '',
+      model: typeof p?.model === 'string' ? p.model.trim() : ''
+    }
+  })
+  const active = providers.find((p) => p.id === config.activeProviderId) ?? providers[0]
+  const toStore = withActiveProvider({
+    ...DEFAULT_LLM_CONFIG,
+    ...config,
+    providers,
+    activeProviderId: active?.id ?? '',
+    temperature: Number.isFinite(config.temperature) ? config.temperature : DEFAULT_LLM_CONFIG.temperature
+  })
+  // 所有密钥（含兼容层 apiKey）一律加密入库
+  toStore.providers = providers.map((p) => ({ ...p, apiKey: encryptSecret(p.apiKey) }))
+  toStore.apiKey = active?.apiKey ? encryptSecret(active.apiKey) : ''
   db.setSetting('llm_config', JSON.stringify(toStore))
 }
 

@@ -109,11 +109,35 @@ export interface IssueRecord {
   resolved: boolean
 }
 
+/**
+ * 单个 AI 提供商的配置。
+ * 可同时保存多个（providers[]），用 activeProviderId 指定当前生效的那一个。
+ */
+export interface LLMProviderConfig {
+  /** 供应商 ID —— 本机唯一标识，可自定义，之后也能改 */
+  id: string
+  /** 显示名称 */
+  name: string
+  /** 来源预设 ID（只用于回显与再次套用，可自由填写） */
+  preset: string
+  endpoint: string
+  apiKey: string
+  model: string
+}
+
 export interface LLMConfig {
+  /**
+   * 兼容层：历史字段。后端保存时会强制它等于 activeProviderId 对应的配置，
+   * 这样翻译 / 审校 / 工具条等既有调用方不用改。
+   */
   provider: string
   endpoint: string
   apiKey: string
   model: string
+  /** 全部已保存的提供商 */
+  providers: LLMProviderConfig[]
+  /** 当前生效的提供商 ID */
+  activeProviderId: string
   temperature: number
   batchSize: number
   concurrency: number
@@ -227,6 +251,8 @@ export const DEFAULT_LLM_CONFIG: LLMConfig = {
   endpoint: '',
   apiKey: '',
   model: '',
+  providers: [],
+  activeProviderId: '',
   temperature: 0.7,
   batchSize: 40,
   concurrency: 2,
@@ -237,8 +263,21 @@ export const DEFAULT_LLM_CONFIG: LLMConfig = {
 }
 
 // Well-known provider presets
-export const PROVIDER_PRESETS: { id: string; name: string; endpoint: string }[] = [
-  { id: 'openai', name: 'OpenAI', endpoint: 'https://api.openai.com/v1' },
+export interface ProviderPreset {
+  id: string
+  name: string
+  endpoint: string
+}
+
+export const PROVIDER_PRESETS: ProviderPreset[] = [
+  { id: 'siliconflow', name: '硅基流动', endpoint: 'https://api.siliconflow.cn/v1' },
+  { id: 'chatgpt', name: 'ChatGPT', endpoint: 'https://api.openai.com/v1' },
+  {
+    id: 'gemini',
+    name: 'Gemini',
+    endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai'
+  },
+  { id: 'openrouter', name: 'OpenRouter', endpoint: 'https://openrouter.ai/api/v1' },
   { id: 'deepseek', name: 'DeepSeek', endpoint: 'https://api.deepseek.com/v1' },
   { id: 'zhipu', name: '智谱 GLM', endpoint: 'https://open.bigmodel.cn/api/paas/v4' },
   { id: 'moonshot', name: 'Moonshot (Kimi)', endpoint: 'https://api.moonshot.cn/v1' },
@@ -246,3 +285,19 @@ export const PROVIDER_PRESETS: { id: string; name: string; endpoint: string }[] 
   { id: 'lmstudio', name: 'LM Studio', endpoint: 'http://localhost:1234/v1' },
   { id: 'custom', name: '自定义 Endpoint', endpoint: '' }
 ]
+
+/** 供应商 ID 是否已被占用（大小写不敏感，忽略首尾空白） */
+export function isProviderIdTaken(id: string, existing: string[], excludeId?: string | null): boolean {
+  const v = id.trim().toLowerCase()
+  if (!v) return false
+  return existing.some((x) => x.trim().toLowerCase() === v && x !== excludeId)
+}
+
+/** 生成不与 existing 冲突的供应商 ID：base、base-2、base-3…（用于预设自动填充） */
+export function nextProviderId(base: string, existing: string[]): string {
+  const root = base.trim() || 'provider'
+  if (!isProviderIdTaken(root, existing)) return root
+  let n = 2
+  while (isProviderIdTaken(`${root}-${n}`, existing)) n++
+  return `${root}-${n}`
+}

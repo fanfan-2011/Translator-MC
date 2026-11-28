@@ -121,10 +121,12 @@ export async function translateProject(
   for (const g of glossary) glossaryExact.set(g.source, g.target)
 
   // partition: reuse via TM/glossary vs LLM batches
+  // 「重新翻译」必须真的重新问模型：跳过翻译记忆缓存（术语表是用户定义的硬约束，仍然生效），
+  // 否则已翻译过的条目会全部命中记忆，界面看起来像"什么都没发生"。
   const toReuse: TranslationEntry[] = []
   const toTranslate: TranslationEntry[] = []
   for (const e of eligible) {
-    const mem = memoryMap.get(e.sourceText)
+    const mem = options.reTranslate ? undefined : memoryMap.get(e.sourceText)
     if (mem) {
       toReuse.push(e)
       continue
@@ -142,7 +144,7 @@ export async function translateProject(
     for (const e of toReuse) {
       if (activeTask.cancelled) break
       await activeTask.checkPause()
-      const mem = memoryMap.get(e.sourceText)
+      const mem = options.reTranslate ? undefined : memoryMap.get(e.sourceText)
       const gl = glossaryExact.get(e.sourceText)
       const val = mem ?? gl ?? ''
       const pkgType = packageTypeOf(e)

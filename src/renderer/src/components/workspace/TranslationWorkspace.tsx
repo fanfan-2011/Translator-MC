@@ -116,12 +116,22 @@ export function TranslationWorkspace(): JSX.Element {
 
   const startTranslate = async (reTranslate: boolean): Promise<void> => {
     if (!projectId || !ensureAiReady()) return
-    if (!reTranslate && !entries.some((e) => e.selected)) {
-      toastMsg('请先勾选要翻译的条目', 'info')
-      return
+    // 有勾选就只处理勾选的；「重新翻译」也一样，一条没勾才回到全部（与审校口径一致）
+    const selectedCount = entries.filter((e) => e.selected).length
+    if (selectedCount === 0) {
+      if (!reTranslate) {
+        toastMsg('请先勾选要翻译的条目', 'info')
+        return
+      }
+      toastMsg('未勾选条目，将重新翻译全部条目', 'info')
+    } else {
+      toastMsg(reTranslate ? `只重新翻译勾选的 ${selectedCount} 条` : `只翻译勾选的 ${selectedCount} 条`, 'info')
     }
     setTask({ taskId: '', status: 'running', done: 0, total: 0, failed: 0, progress: 0 })
-    await api.startTranslate(projectId, { scope: reTranslate ? 'all' : 'selected', reTranslate })
+    await api.startTranslate(projectId, {
+      scope: selectedCount > 0 ? 'selected' : 'all',
+      reTranslate
+    })
   }
 
   const startReview = async (): Promise<void> => {

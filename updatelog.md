@@ -1,5 +1,31 @@
 # Translator MC 更新日志
 
+## v2.2.0 — 2026-11-28
+
+**设置里支持多提供商：可同时保存多个 AI 接口，随时一键切换**
+
+- 设置新增「AI 提供商」：可添加多个提供商，每个提供商有自己的供应商 ID、名称、接口地址、API Key 与模型
+- 内置预设：硅基流动、ChatGPT、Gemini、OpenRouter、DeepSeek、智谱 GLM、Moonshot、Ollama、LM Studio，也支持自定义接口
+- 翻译页工具栏新增「提供商」下拉框：添加两个及以上提供商后，可一键切换，翻译与审校立刻使用新配置
+- 提供商 ID 与名称可随时修改；ID 必须唯一，填写重复时会立即提示
+- 旧版本的单提供商配置会在首次启动时自动迁移，不用重新填写
+- 换服务商只需点一下，无需再重新输入地址与密钥
+- 修复「重新翻译」不按勾选执行的问题：勾选几条就只重翻这几条，一条都没勾时提示并重翻全部
+- 「重新翻译」现在会跳过翻译记忆缓存，真正重新请求模型（之前会命中记忆直接复用旧译文）
+
+**Multiple AI providers in Settings — save several endpoints and switch with one click**
+
+- New "AI Providers" section: add multiple providers, each with its own provider ID, name, endpoint, API key and model
+- Built-in presets: SiliconFlow, ChatGPT, Gemini, OpenRouter, DeepSeek, Zhipu GLM, Moonshot, Ollama, LM Studio, plus custom endpoints
+- New "Provider" dropdown in the translation toolbar: with two or more providers saved, switch with one click and the new API config applies to translation and review immediately
+- Provider ID and name can be edited at any time; IDs must be unique and duplicates are flagged right away
+- An existing single-provider config is migrated automatically on first launch
+- Switch providers with one click instead of re-entering the endpoint and API key
+- Fixed "Retranslate" ignoring the selection: it now only retranslates the checked entries, and asks before retranslating everything when nothing is checked
+- "Retranslate" now bypasses the translation-memory cache and really calls the model again
+
+---
+
 ## v2.1.2 — 2026-11-07
 
 **修复了一些问题**

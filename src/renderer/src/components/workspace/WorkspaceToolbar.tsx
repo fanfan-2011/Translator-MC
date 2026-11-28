@@ -45,6 +45,28 @@ export function WorkspaceToolbar({
     toastMsg(`目标语言：${targetLanguageName(code)}`, 'success')
   }
 
+  const providers = llmConfig.providers ?? []
+
+  /** 快速切换提供商：扁平配置一起切，翻译 / 审校立刻用新的一家 */
+  const switchProvider = async (id: string): Promise<void> => {
+    const p = providers.find((x) => x.id === id)
+    if (!p || id === llmConfig.activeProviderId) return
+    const next = {
+      ...llmConfig,
+      activeProviderId: id,
+      endpoint: p.endpoint,
+      apiKey: p.apiKey,
+      model: p.model
+    }
+    try {
+      await api.setLlmConfig(next)
+      useApp.setState({ llmConfig: next })
+      toastMsg(`已切换到「${p.name || p.id}」`, 'success')
+    } catch (e) {
+      toastMsg(`切换提供商失败：${e instanceof Error ? e.message : String(e)}`, 'error')
+    }
+  }
+
   return (
     <div className="tsm-toolbar relative z-20 flex h-[71px] min-w-0 shrink-0 items-center gap-4 rounded-tl-panel border-b border-line bg-surface-2 px-4">
       <span className="tsm-toolbar__chip inline-flex h-8 shrink-0 items-center rounded-full border border-primary-line bg-primary-soft px-3 text-sm font-semibold text-ink">
@@ -86,6 +108,18 @@ export function WorkspaceToolbar({
         >
           未配置 AI 服务
         </button>
+      ) : null}
+
+      {providers.length > 1 ? (
+        <Dropdown
+          value={llmConfig.activeProviderId}
+          prefix="提供商"
+          shape="pill"
+          align="right"
+          className="max-w-[13rem]"
+          options={providers.map((p) => ({ value: p.id, label: p.name || p.id }))}
+          onChange={(v) => void switchProvider(v)}
+        />
       ) : null}
 
       <div className="flex h-[33px] shrink-0 items-center gap-2 rounded-full border border-line-3 bg-surface px-3 shadow-input">

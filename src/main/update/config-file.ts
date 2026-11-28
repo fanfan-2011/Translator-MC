@@ -72,10 +72,21 @@ export function buildConfigSnapshot(appVersion: string): ConfigFile {
   let apiKeyEncrypted = false
   let apiKeyIncluded = false
   try {
-    const llm = JSON.parse(settings['llm_config'] ?? '{}') as { apiKey?: string }
-    if (llm.apiKey) {
+    const llm = JSON.parse(settings['llm_config'] ?? '{}') as {
+      apiKey?: string
+      providers?: { apiKey?: string }[]
+    }
+    // 多提供商：顶层兼容字段 + providers[] 里的密钥都要统计
+    const keys: string[] = []
+    if (llm.apiKey) keys.push(llm.apiKey)
+    if (Array.isArray(llm.providers)) {
+      for (const p of llm.providers) {
+        if (typeof p?.apiKey === 'string' && p.apiKey) keys.push(p.apiKey)
+      }
+    }
+    if (keys.length > 0) {
       apiKeyIncluded = true
-      apiKeyEncrypted = llm.apiKey.startsWith('enc:')
+      apiKeyEncrypted = keys.every((k) => k.startsWith('enc:'))
     }
   } catch {
     /* llm_config 解析失败就不声称包含密钥 */
@@ -176,8 +187,15 @@ export function applyConfigFile(file: ConfigFile, opts: ImportOptions): ImportSu
     if (typeof value !== 'string' || value === '') continue
     if (key === 'llm_config') {
       try {
-        const parsed = JSON.parse(value) as { apiKey?: string }
-        if (parsed.apiKey && parsed.apiKey.startsWith('plain:')) {
+        const parsed = JSON.parse(value) as {
+          apiKey?: string
+          providers?: { apiKey?: string }[]
+        }
+        const keys = [
+          parsed.apiKey,
+          ...(Array.isArray(parsed.providers) ? parsed.providers.map((p) => p?.apiKey) : [])
+        ].filter((k): k is string => typeof k === 'string' && k.length > 0)
+        if (keys.some((k) => k.startsWith('plain:'))) {
           warnings.push('该配置里的 API Key 未加密（导出机器上系统加密不可用）；若换过电脑可能无法还原，请检查设置里的密钥。')
         }
       } catch {

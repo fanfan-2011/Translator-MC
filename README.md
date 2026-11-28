@@ -71,7 +71,8 @@ npm run build:win  # 构建 + 打包 Windows 安装程序（输出到 release/�
 - **源语言适配**：自动识别日语、韩语、德语、法语、俄语等非英语源语言。
 - **目标语言选择**：支持 12 种目标语言，包括简中、繁中、日、韩、英、法、德、俄、西、葡、意等。
 - **AI 批量翻译**：多条一批，支持 OpenAI 兼容 API。
-- **多 Provider**：内置 OpenAl、DeepSeek、智谱GLM、Moonshot (Kimi)、本地Ollama、LM Studio 的提供商预设。
+- **多提供商管理**：可同时保存多个提供商（硅基流动、ChatGPT、Gemini、OpenRouter、DeepSeek、智谱 GLM、Moonshot (Kimi)、Ollama、LM Studio、自定义），在设置里自由添加、编辑、删除，供应商 ID 与名称均可自定义且必须唯一；翻译页工具栏可一键切换，Endpoint、API Key、模型随切换同步。
+- **按勾选执行**：AI 精翻、重新翻译、AI 审校、清除译文都只处理勾选的条目；未勾选时会明确提示，不会静默处理全部。
 - **专用 Prompt**：Mod / Shader / Resource Pack 三套独立系统提示词。
 - **上下文翻译**：注入包名、分类、术语表、翻译记忆。
 - **翻译记忆**：完全相同的原文自动复用。

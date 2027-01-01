@@ -301,3 +301,86 @@ export function nextProviderId(base: string, existing: string[]): string {
   while (isProviderIdTaken(`${root}-${n}`, existing)) n++
   return `${root}-${n}`
 }
+
+// ---------- 本地游戏版本与资源（v2.3.0） ----------
+
+/** 版本来源：启动器实例 / versions 下的版本目录 / 游戏根目录 */
+export type GameVersionKind = 'instance' | 'version' | 'root'
+
+/** 资源所在子目录类别 */
+export type GameResourceKind = 'mod' | 'resourcepack' | 'shader'
+
+export interface GameDirectoryInfo {
+  path: string
+  /** 用户自己添加的目录（可移除）；默认探测到的不显示移除按钮 */
+  isCustom: boolean
+  exists: boolean
+}
+
+export interface GameVersionCounts {
+  mods: number
+  resourcepacks: number
+  shaders: number
+}
+
+export interface GameVersionInfo {
+  /** 稳定唯一标识 */
+  key: string
+  /** .minecraft 根目录 */
+  dirPath: string
+  /** 实际存放 mods / resourcepacks / shaderpacks 的游戏目录 */
+  gameDir: string
+  id: string
+  name: string
+  mcVersion: string
+  /** fabric / quilt / forge / neoforge / liteloader / '' */
+  loader: string
+  loaderVersion: string
+  kind: GameVersionKind
+  /** 原始类型：release / snapshot / old_beta / old_alpha / '' */
+  versionType: string
+  releaseTime: string
+  /** 是否启用了版本隔离（资源目录在版本目录内而不是根目录） */
+  isolated: boolean
+  sourcePath: string
+  counts: GameVersionCounts
+}
+
+export interface GameResourceInfo {
+  path: string
+  fileName: string
+  kind: GameResourceKind
+  type: PackageType
+  name: string
+  version: string
+  modId: string
+  /** 资源包 pack_format（未知为 null） */
+  packFormat: number | null
+  sizeBytes: number
+  modifiedAt: string
+  /** 是否包含可提取的语言文件 */
+  hasLang: boolean
+  langFiles: number
+  /** 读取失败时的原因（仍会列在清单里） */
+  error: string
+}
+
+export interface GameVersionResources {
+  versionKey: string
+  mods: GameResourceInfo[]
+  resourcepacks: GameResourceInfo[]
+  shaders: GameResourceInfo[]
+  dirs: { mods: string; resourcepacks: string; shaders: string }
+}
+
+export interface GameScanResult {
+  dirs: GameDirectoryInfo[]
+  versions: GameVersionInfo[]
+  warnings: string[]
+}
+
+export interface GameAddDirResult {
+  ok: boolean
+  error?: string
+  scan?: GameScanResult
+}

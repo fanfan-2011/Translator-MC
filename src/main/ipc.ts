@@ -8,6 +8,7 @@ import { pauseTask, resumeTask, cancelTask } from './translation/task-control'
 import { reviewProject } from './quality/reviewer'
 import { exportPreCheck, exportProject } from './export/exporter'
 import { llmListModels } from './llm/provider'
+import { addGameDirectory, listGameResources, removeGameDirectory, scanGameVersions } from './game/minecraft'
 import { encryptSecret, decryptSecret } from './security'
 import { logger } from './logger'
 import {
@@ -202,6 +203,19 @@ export function registerIpcHandlers(): void {
   ipcMain.handle('import:files', (_e, sourcePaths: string[], projectId?: string, hint?: string, targetCode?: string) =>
     importFiles(sourcePaths, projectId, hint as never, targetCode)
   )
+
+  // ---------- 本地游戏版本与资源（v2.3.0） ----------
+  ipcMain.handle('game:scan', () => scanGameVersions())
+  ipcMain.handle('game:resources', (_e, versionKey: string) => listGameResources(versionKey))
+  ipcMain.handle('game:selectDir', async () => {
+    const r = await dialog.showOpenDialog({
+      title: '选择 Minecraft 游戏目录',
+      properties: ['openDirectory']
+    })
+    return r.canceled ? [] : r.filePaths
+  })
+  ipcMain.handle('game:addDir', (_e, dir: string) => addGameDirectory(dir))
+  ipcMain.handle('game:removeDir', (_e, dir: string) => removeGameDirectory(dir))
 
   // ---------- Packages ----------
   ipcMain.handle('packages:list', (_e, projectId: string) => db.listPackages(projectId))

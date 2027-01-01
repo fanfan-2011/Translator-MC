@@ -2,6 +2,9 @@ import type {
   AppSettings,
   ExportOptions,
   ExportResult,
+  GameAddDirResult,
+  GameScanResult,
+  GameVersionResources,
   GlossaryEntry,
   HistoryEntry,
   ImportResult,
@@ -42,6 +45,14 @@ export const api = {
     window.api.previewPackage(sourcePath, hint, targetCode) as Promise<DetectedPreview>,
   importFiles: (sourcePaths: string[], projectId?: string, hint?: string, targetCode?: string): Promise<ImportResult> =>
     window.api.importFiles(sourcePaths, projectId, hint, targetCode) as Promise<ImportResult>,
+
+  // 本地游戏版本与资源（v2.3.0）
+  gameScan: (): Promise<GameScanResult> => window.api.gameScan() as Promise<GameScanResult>,
+  gameResources: (versionKey: string): Promise<GameVersionResources> =>
+    window.api.gameResources(versionKey) as Promise<GameVersionResources>,
+  gameSelectDir: (): Promise<string[]> => window.api.gameSelectDir(),
+  gameAddDir: (dir: string): Promise<GameAddDirResult> => window.api.gameAddDir(dir) as Promise<GameAddDirResult>,
+  gameRemoveDir: (dir: string): Promise<GameScanResult> => window.api.gameRemoveDir(dir) as Promise<GameScanResult>,
 
   listPackages: (projectId: string): Promise<PackageInfo[]> =>
     window.api.listPackages(projectId) as Promise<PackageInfo[]>,

@@ -3,6 +3,7 @@ import {
   Brain,
   Folder,
   FolderOutput,
+  Gamepad2,
   History,
   Languages,
   ScrollText,
@@ -24,6 +25,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     title: '工作区',
     items: [
       { id: 'home', label: '项目', icon: Folder },
+      { id: 'game', label: '游戏版本', icon: Gamepad2 },
       { id: 'workspace', label: '翻译任务', icon: Languages },
       { id: 'glossary', label: '术语表', icon: BookOpen },
       { id: 'memory', label: '翻译记忆', icon: Brain },

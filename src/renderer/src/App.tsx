@@ -13,6 +13,7 @@ import { ExportModal } from './components/export/ExportModal'
 import { ImportModal } from './components/home/ImportModal'
 import { IssuesPanel } from './components/issues/IssuesPanel'
 import { UpdateFlowHost } from './components/update/UpdateFlowHost'
+import { GameVersionsPanel } from './components/game/GameVersionsPanel'
 
 /**
  * 运行时性能自适应：**只在用户主动切换主题后**采样 24 帧（由 store 的 setTheme 置位标记）。
@@ -126,6 +127,8 @@ function MainContent(): JSX.Element {
   switch (view) {
     case 'workspace':
       return projectId ? <TranslationWorkspace /> : <Home />
+    case 'game':
+      return <GameVersionsPanel />
     case 'glossary':
       return <GlossaryPanel />
     case 'memory':

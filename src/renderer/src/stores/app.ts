@@ -3,7 +3,7 @@ import type { AppSettings, EntryStatus, GlossaryEntry, PackageInfo, Project, Tra
 import { api, type TranslateProgress, type ReviewProgress } from '../api'
 import { DEFAULT_LLM_CONFIG, type LLMConfig } from '@shared/types'
 
-export type View = 'home' | 'workspace' | 'glossary' | 'memory' | 'history' | 'logs'
+export type View = 'home' | 'game' | 'workspace' | 'glossary' | 'memory' | 'history' | 'logs'
 
 export type Toast = { id: number; kind: 'info' | 'success' | 'error'; text: string }
 
@@ -11,6 +11,8 @@ interface AppState {
   theme: 'light' | 'dark' | 'system'
   view: View
   currentProjectId: string | null
+  /** 从「游戏版本」页导入后，打开工作区需要自动开始翻译的项目 id（消费后清空） */
+  autoTranslateProjectId: string | null
   projects: Project[]
   packages: PackageInfo[]
   entries: TranslationEntry[]
@@ -67,6 +69,7 @@ export const useApp = create<AppState>((set, get) => ({
   theme: 'system',
   view: 'home',
   currentProjectId: null,
+  autoTranslateProjectId: null,
   projects: [],
   packages: [],
   entries: [],
@@ -101,7 +104,8 @@ export const useApp = create<AppState>((set, get) => ({
   },
 
   openProject: async (id) => {
-    set({ currentProjectId: id, view: 'workspace', task: null })
+    // 先清掉上一个项目的条目，避免新项目数据还没加载完时界面短暂显示旧条目（或被自动翻译误读）
+    set({ currentProjectId: id, view: 'workspace', task: null, entries: [], packages: [] })
     await get().loadProjectData(id)
   },
 

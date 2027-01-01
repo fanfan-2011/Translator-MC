@@ -1,5 +1,5 @@
 import { useState, type DragEvent } from 'react'
-import { FileUp, FolderOpen, Package, Plus, Upload } from 'lucide-react'
+import { FileUp, FolderOpen, Gamepad2, Package, Plus, Upload } from 'lucide-react'
 import { api } from '../../api'
 import { useApp } from '../../stores/app'
 import { PACKAGE_LABEL, displayVersion, formatTime } from '../../lib/status'
@@ -13,6 +13,7 @@ export function Home(): JSX.Element {
   const projects = useApp((s) => s.projects)
   const packages = useApp((s) => s.packages)
   const openProject = useApp((s) => s.openProject)
+  const setView = useApp((s) => s.setView)
   const openImport = useApp((s) => s.openImport)
   const createProject = useApp((s) => s.createProject)
   const toastMsg = useApp((s) => s.toastMsg)
@@ -79,6 +80,10 @@ export function Home(): JSX.Element {
         <Button onClick={() => setNewOpen(true)}>
           <Plus className="h-4 w-4" strokeWidth={2} />
           新建项目
+        </Button>
+        <Button onClick={() => setView('game')}>
+          <Gamepad2 className="h-4 w-4" strokeWidth={1.8} />
+          本地游戏
         </Button>
         <div className="min-w-0 flex-1" />
         <span className="shrink-0 text-sm text-muted-3">支持 .jar / .zip / 目录</span>

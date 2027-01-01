@@ -23,6 +23,13 @@ const api = {
   importFiles: (sourcePaths: string[], projectId?: string, hint?: string, targetCode?: string): Promise<unknown> =>
     ipcRenderer.invoke('import:files', sourcePaths, projectId, hint, targetCode),
 
+  // 本地游戏版本与资源（v2.3.0）
+  gameScan: (): Promise<unknown> => ipcRenderer.invoke('game:scan'),
+  gameResources: (versionKey: string): Promise<unknown> => ipcRenderer.invoke('game:resources', versionKey),
+  gameSelectDir: (): Promise<string[]> => ipcRenderer.invoke('game:selectDir'),
+  gameAddDir: (dir: string): Promise<unknown> => ipcRenderer.invoke('game:addDir', dir),
+  gameRemoveDir: (dir: string): Promise<unknown> => ipcRenderer.invoke('game:removeDir', dir),
+
   // packages
   listPackages: (projectId: string): Promise<unknown> => ipcRenderer.invoke('packages:list', projectId),
 

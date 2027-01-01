@@ -24,6 +24,7 @@ export function TranslationWorkspace(): JSX.Element {
   const loadProjectData = useApp((s) => s.loadProjectData)
   const llmConfig = useApp((s) => s.llmConfig)
   const setSettingsOpen = useApp((s) => s.setSettingsOpen)
+  const autoTranslateProjectId = useApp((s) => s.autoTranslateProjectId)
 
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
@@ -133,6 +134,15 @@ export function TranslationWorkspace(): JSX.Element {
       reTranslate
     })
   }
+
+  // 从「游戏版本」页导入后：新项目数据加载完成（entries 就位）自动开始翻译一次
+  useEffect(() => {
+    if (!projectId || autoTranslateProjectId !== projectId) return
+    if (entries.length === 0) return
+    useApp.setState({ autoTranslateProjectId: null })
+    void startTranslate(false)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoTranslateProjectId, projectId, entries.length])
 
   const startReview = async (): Promise<void> => {
     if (!projectId || !ensureAiReady()) return

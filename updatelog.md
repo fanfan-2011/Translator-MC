@@ -1,5 +1,27 @@
 # Translator MC 更新日志
 
+## v2.3.0 — 2027-01-01
+
+**新增「游戏版本」页：自动识别本地游戏版本与资源，勾选后一键导入并翻译**
+
+- 侧边栏与项目页新增「游戏版本」入口：自动扫描 %APPDATA%\.minecraft 与启动器实例，也支持手动添加游戏目录
+- 左侧列出识别到的每个版本：MC 版本、加载器（Fabric / Forge / NeoForge / Quilt / LiteLoader / 原版）、版本类型（正式版 / 快照 / 旧版等）、是否版本隔离、模组 / 资源包 / 光影包数量
+- 点选任意版本即可在右侧查看它的模组、资源包、光影包：名称、版本、类型、资源包格式、文件名、Mod ID、大小、语言文件数量，以及是否包含可翻译文本
+- 支持按组或整体全选、勾选需要翻译的资源，点击「导入并翻译所选」：自动新建项目、导入所选资源并直接开始 AI 翻译，完成后进入翻译工作区
+- 自动识别 PCL 的版本隔离与启动器实例各自独立的 mods / resourcepacks / shaderpacks 目录
+- 损坏或无法读取的资源会标出「读取失败」，不会中断整次扫描
+
+**New "Game Versions" page: detect local Minecraft versions and resources, then import and translate in one click**
+
+- New "Game Versions" entry in the sidebar and on the Projects page: automatically scans %APPDATA%\.minecraft and launcher instances, and lets you add a custom game directory
+- Left-hand list shows every detected version: Minecraft version, loader (Fabric / Forge / NeoForge / Quilt / LiteLoader / vanilla), version type (release / snapshot / old beta or alpha), whether the version is isolated, and how many mods / resource packs / shader packs it has
+- Pick any version to see its mods, resource packs and shader packs on the right: name, version, type, resource-pack format, file name, mod ID, size, number of language files, and whether it contains translatable text
+- Select resources individually or by group, then click "Import and translate selected": a new project is created, the selected resources are imported and AI translation starts right away, landing in the translation workspace when done
+- Automatically honours PCL per-version isolation and launcher instances with their own mods / resourcepacks / shaderpacks directories
+- Unreadable or corrupt resources are marked "Failed to read" without aborting the whole scan
+
+---
+
 ## v2.2.0 — 2026-11-28
 
 **设置里支持多提供商：可同时保存多个 AI 接口，随时一键切换**
